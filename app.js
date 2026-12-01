@@ -130,11 +130,14 @@ async function alternarVaga(dia, instrumentoKey) {
   }
 }
 
+const eventosEspeciais = new Map([["2026-12-31", "Culto da Virada"]]);
+
 function domingosDoMes(ano, mes) {
   const domingos = [];
   const totalDias = new Date(ano, mes + 1, 0).getDate();
   for (let dia = 1; dia <= totalDias; dia++) {
-    if (new Date(ano, mes, dia).getDay() === 0) domingos.push(dia);
+    const dataISO = `${ano}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+    if (new Date(ano, mes, dia).getDay() === 0 || eventosEspeciais.has(dataISO)) domingos.push(dia);
   }
   return domingos;
 }
@@ -194,10 +197,15 @@ function criarCardDoDia(dia) {
 
   const head = document.createElement('div');
   head.className = 'day-card__head';
+  const dataDoCard = new Date(anoAtual, mesAtual, dia);
+  const dataISO = `${anoAtual}-${String(mesAtual + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+  const eventoEspecial = eventosEspeciais.get(dataISO) || '';
+  const diasSemana = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
   head.innerHTML = `
     <div>
       <span class="day-card__number">${String(dia).padStart(2, '0')}</span>
-      <span class="day-card__weekday">domingo</span>
+      <span class="day-card__weekday">${diasSemana[dataDoCard.getDay()]}</span>
+      ${eventoEspecial ? `<span class="day-card__event" style="display:block;font-weight:700;color:#b7791f;margin-top:3px">${eventoEspecial}</span>` : ''}
     </div>
     <span class="day-card__date">${String(dia).padStart(2, '0')}/${String(mesAtual + 1).padStart(2, '0')}</span>
   `;
